@@ -19,7 +19,7 @@ import {cargoAction as applyCargoAction} from "../items/cargo.js";
 import {actionLabel as inventoryActionLabel} from "../player/inventory.js";
 import {updateCamera} from "../player/camera.js";
 import {animateHands,animateRemote} from "../player/animations.js";
-import {tickMovement} from "../player/movement.js";
+import {tickMovement} from "../player/movement.js?v=overboard2";
 import {nearHelm,radioNear,steerState,tickNavigation} from "../systems/navigation.js";
 import {createRadar} from "../ui/radar.js";
 import {tickPump} from "../systems/pump.js";
