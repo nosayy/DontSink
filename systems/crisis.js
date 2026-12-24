@@ -1,0 +1,1 @@
+export function tickCrisis({fire,engine,looseCargo,flood,dt}){if(fire){engine=Math.max(0,engine-dt*.3);if(engine<=0)fire=false}if(looseCargo)flood=Math.min(100,flood+dt*.07);return {fire,engine,flood};}
