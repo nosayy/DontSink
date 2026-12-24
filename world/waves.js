@@ -1,0 +1,1 @@
+export function waveHeight(wx,wz,waveTime,storm){return Math.sin(wx*.28+wz*.09+waveTime*1.5)*(.20+storm*.68)+Math.cos(wz*.32-wx*.08+waveTime)*(.12+storm*.22)+Math.sin(wx*.17+wz*.23-waveTime*.85)*(.12+storm*.42)+Math.sin(wx*.9-wz*.7+waveTime*2.2)*(.025+storm*.045)}
