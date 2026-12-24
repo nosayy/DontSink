@@ -1,0 +1,1 @@
+export function tickPump({pumpOn,power,pumpClog,pumpHealth,flood,dt,pumpMultiplier}){if(pumpOn&&power&&!pumpClog&&pumpHealth>0&&flood>0){flood=Math.max(0,flood-dt*.8*pumpMultiplier);pumpHealth=Math.max(0,pumpHealth-dt*.12);if(pumpHealth<=0)pumpOn=false}return {flood,pumpHealth,pumpOn};}
