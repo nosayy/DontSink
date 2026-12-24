@@ -1,0 +1,1 @@
+export const blocked=(a,b)=>((Math.abs(a)<1.65&&(Math.abs(b+3.85)<.24||Math.abs(b+6.15)<.24))||(Math.abs(a+1.46)<.23&&b<-3.65&&b>-6.35)||(Math.abs(a-1.46)<.23&&b<-3.65&&b>-6.35&&Math.abs(b+5)>.43)||(Math.abs(a)<.43&&Math.abs(b+5.35)<.42)||(Math.abs(a+.9)<.48&&Math.abs(b+5.5)<.37)||(Math.abs(Math.abs(a)-2.7)<.7&&Math.abs(b+2)<.7));
