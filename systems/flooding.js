@@ -1,0 +1,1 @@
+export function tickFlood({flood,leaks,dt,elapsed,leakMultiplier}){flood=Math.min(100,flood+leaks.reduce((sum,l)=>sum+(l.userData.hp===2?1.65:1),0)*dt*(.22+Math.min(elapsed,900)/2400)*leakMultiplier);return flood;}
