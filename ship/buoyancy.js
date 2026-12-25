@@ -1,5 +1,4 @@
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const lerp=(a,b,t)=>a+(b-a)*t;
 const cargoMass={boards:35,fuel:65,parts:90};
 export function stabilityTargets({elapsed,wind,cargoItems,flood,crew=[]}){
 const water=clamp(flood/100,0,1),weather=clamp(wind,0,1.5);
@@ -11,4 +10,6 @@ const waveRoll=Math.sin(elapsed*1.3)*(.035+weather*.09)+Math.sin(elapsed*2.1)*we
 const wavePitch=Math.sin(elapsed*.8)*(.025+weather*.06)+Math.sin(elapsed*1.7)*weather*.018;
 return {roll:clamp((waveRoll+transverse*.00012)/restoring,-.32,.32),pitch:clamp((wavePitch-longitudinal*.000055)/Math.sqrt(restoring),-.22,.22),heave:Math.sin(elapsed*1.1)*(.055+weather*.16)-water*.38,restoring};
 }
-export function updateBuoyancy(boat,state){const target=stabilityTargets(state),dt=clamp(state.dt,0,.1),blend=1-Math.exp(-dt*(1.8+target.restoring*1.2));boat.rotation.z=lerp(boat.rotation.z,target.roll,blend);boat.rotation.x=lerp(boat.rotation.x,target.pitch,blend);boat.position.y=lerp(boat.position.y,target.heave,blend);}
+const motion=new WeakMap();
+function integrate(value,velocity,target,frequency,dt,min,max){const decay=Math.exp(-frequency*dt),offset=value-target,term=velocity+frequency*offset;const raw=target+(offset+term*dt)*decay,next=clamp(raw,min,max);return [next,raw===next?(velocity-frequency*term*dt)*decay:0];}
+export function updateBuoyancy(boat,state){const target=stabilityTargets(state),dt=clamp(state.dt,0,.1);let m=motion.get(boat);if(!m){m={roll:0,pitch:0,heave:0};motion.set(boat,m);}const frequency=2.2+target.restoring*1.6;[boat.rotation.z,m.roll]=integrate(boat.rotation.z,m.roll,target.roll,frequency,dt,-.32,.32);[boat.rotation.x,m.pitch]=integrate(boat.rotation.x,m.pitch,target.pitch,frequency*.9,dt,-.22,.22);[boat.position.y,m.heave]=integrate(boat.position.y,m.heave,target.heave,3,dt,-.8,.4);}
