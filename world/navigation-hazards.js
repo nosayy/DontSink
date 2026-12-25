@@ -10,3 +10,5 @@ export function localWeather(zones,east,north){let storm=0,fog=0;for(const z of 
 export function collisionImpact(kind,throttle){if(throttle<=0)return {damage:0,hp:0};const fast=throttle>=2;return kind==="reef"?(fast?{damage:12,hp:3}:{damage:5,hp:1}):kind==="shoal"?(fast?{damage:10,hp:2}:{damage:3,hp:1}):kind==="container"?(fast?{damage:12,hp:3}:{damage:5,hp:1}):(fast?{damage:7,hp:2}:{damage:2,hp:1});}
 
 export function collisionThrottle(travel,dt){if(!Number.isFinite(travel)||!Number.isFinite(dt)||dt<=0)return 0;const speed=travel/dt;return speed<.08?0:speed>=1.15?2:1;}
+
+export function sweptHazard(hazards,east0,north0,east1,north1){const dx=east1-east0,dn=north1-north0,len=dx*dx+dn*dn;let hazard=null,range=Infinity;for(const h of hazards){const t=len>0?Math.max(0,Math.min(1,((h.east-east0)*dx+(h.north-north0)*dn)/len)):0;const d=Math.hypot(east0+dx*t-h.east,north0+dn*t-h.north)-h.radius;if(d<range){range=d;hazard=h;}}return {hazard,range};}
