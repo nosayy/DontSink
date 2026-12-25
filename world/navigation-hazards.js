@@ -8,3 +8,5 @@ export function generateWeatherZones(route,seed){let start={east:0,north:0};retu
 export function localWeather(zones,east,north){let storm=0,fog=0;for(const z of zones){const t=Math.max(0,1-Math.hypot(east-z.east,north-z.north)/z.radius);const intensity=t*t*(3-2*t);if(z.kind==="storm")storm=Math.max(storm,intensity);else fog=Math.max(fog,intensity);}return {storm,fog};}
 
 export function collisionImpact(kind,throttle){if(throttle<=0)return {damage:0,hp:0};const fast=throttle>=2;return kind==="reef"?(fast?{damage:12,hp:3}:{damage:5,hp:1}):kind==="shoal"?(fast?{damage:10,hp:2}:{damage:3,hp:1}):kind==="container"?(fast?{damage:12,hp:3}:{damage:5,hp:1}):(fast?{damage:7,hp:2}:{damage:2,hp:1});}
+
+export function collisionThrottle(travel,dt){if(!Number.isFinite(travel)||!Number.isFinite(dt)||dt<=0)return 0;const speed=travel/dt;return speed<.08?0:speed>=1.15?2:1;}
