@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import {tickEngine,engineOutput} from "../systems/engine.js";
+import {tickEngine,engineOutput,tickFuel,engineLoad} from "../systems/engine.js";
 import {electricalTelemetry,tickElectrical,circuitState} from "../systems/electrical.js";
 function simulate(throttle,cooling){let state={fuel:100,throttle,engine:100,cooling,fire:false,engineTemp:35,dt:.1};for(let i=0;i<1800;i++)Object.assign(state,tickEngine(state));return state;}
-const idle=simulate(0,true),cruise=simulate(1,true),full=simulate(2,true),fault=simulate(2,false);
+const idle=simulate(0,true),cruise=simulate(1,true),full=simulate(3,true),fault=simulate(3,false);
 assert.ok(idle.engineTemp<cruise.engineTemp&&cruise.engineTemp<full.engineTemp);
 assert.equal(full.engine,100);assert.ok(fault.engine<100);assert.ok(engineOutput(fault)<engineOutput(full));
 const base={battery:50,generator:true,engine:100,fuel:100,pumpOn:true,power:true};
@@ -61,3 +61,10 @@ assert.equal(steerState(1,{...helm,rudderFault:true}).heading,0);
 assert.equal(steerState(0,{...helm,flood:90}).throttle,2);
 assert.ok(steerState(-1,{...helm,flood:90}).heading>345);
 console.log("Flood-dependent helm checks passed");
+
+const fuelAt=throttle=>tickFuel({fuel:100,dt:10,throttle,fuelMultiplier:1,engineTemp:70,fuelLeak:false});
+assert.ok(fuelAt(0)>fuelAt(1)&&fuelAt(1)>fuelAt(2)&&fuelAt(2)>fuelAt(3));
+assert.equal(fuelAt(-1),fuelAt(1));
+assert.ok(fuelAt(-1)<100);
+assert.equal(engineLoad(3),1);
+assert.ok(electricalTelemetry({...base,throttle:3}).generation>electricalTelemetry({...base,throttle:2}).generation);
