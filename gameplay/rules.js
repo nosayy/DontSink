@@ -8,3 +8,6 @@ export function phaseAt(elapsed,reliefUntil,scenario){
 export function isRescued(scenario,sos,rescueProgress,elapsed){
  return scenario!=="endless"&&sos&&rescueProgress>=120&&elapsed>=600;
 }
+
+export function allowsEvent(elapsed,reliefUntil,flood,pressure,budget,cost=1){return elapsed>=45&&elapsed>=reliefUntil&&flood<70&&pressure()+cost<=budget();}
+export function tickDirector(elapsed,reliefUntil,flood,pressure,budget,scenario){if(flood>=65||pressure()>=budget())reliefUntil=Math.max(reliefUntil,elapsed+18);return {reliefUntil,directorPhase:phaseAt(elapsed,reliefUntil,scenario)};}
