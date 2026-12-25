@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {generateVoyage,advanceWaypoint,advancePosition,bearingTo} from "../systems/navigation.js";
 import {generateReefs,generateDebris,updateDebris,nearestHazard,generateWeatherZones,localWeather,collisionImpact} from "../world/navigation-hazards.js";
-import {isRescued} from "../gameplay/rules.js";
+import {isRescued,pressureScore,allowsEvent} from "../gameplay/rules.js";
 for(let i=0;i<100;i++){
  const seed=i/100,route=generateVoyage(seed);
  assert.deepEqual(route,generateVoyage(seed));assert.equal(route.length,4);
@@ -24,4 +24,10 @@ assert.deepEqual(collisionImpact("reef",2),{damage:12,hp:3});
 assert.deepEqual(collisionImpact("shoal",2),{damage:10,hp:2});
 assert.deepEqual(collisionImpact("container",2),{damage:12,hp:3});
 assert.deepEqual(collisionImpact("wreckage",2),{damage:7,hp:2});
+const healthy={leaks:[],fire:false,looseCargo:false,power:true,engine:100,rudderFault:false,fuelLeak:false,pumpClog:false,cooling:true,generator:true};
+assert.equal(pressureScore(healthy),0);
+for(const hp of [1,2,3])assert.equal(pressureScore({...healthy,leaks:[{userData:{hp}}]}),hp);
+assert.equal(pressureScore({...healthy,fire:true,looseCargo:true}),4);
+assert.equal(allowsEvent(100,0,20,()=>3,()=>4,2),false);
+assert.equal(allowsEvent(100,0,20,()=>1,()=>4,2),true);
 console.log("Navigation regression checks passed");
