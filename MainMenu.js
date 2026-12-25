@@ -35,6 +35,6 @@ button(home,"05  NASTAVENIA",()=>show("settings"));
 label(solo,"difficulty");move(solo,"scenario");move(solo,"solo");move(solo,"training");button(solo,"‹ SPÄŤ",()=>show("home"));
 button(multi,"Nastaviť scenár a náročnosť",()=>show("solo"));move(multi,"host");move(multi,"code");move(multi,"join");button(multi,"‹ SPÄŤ",()=>show("home"));
 by("join").addEventListener("click",()=>{const code=by("code").value.trim().toUpperCase();if(/^[A-Z2-9]{6}$/.test(code)){lastCode=code;try{localStorage.setItem("ds.lastGuestCode",code)}catch{}reconnect.disabled=false}});
-label(settings,"graphics");move(settings,"help");move(settings,"guide");move(settings,"records");button(settings,"‹ SPÄŤ",()=>show("home"));
+label(settings,"controlMode");label(settings,"graphics");move(settings,"help");move(settings,"guide");move(settings,"records");button(settings,"‹ SPÄŤ",()=>show("home"));
 lobby.append(by("status"));show("home");
 })();
