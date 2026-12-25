@@ -27,13 +27,13 @@ const button=(p,label,fn)=>{const b=document.createElement("button");b.type="but
 const move=(p,id)=>p.append(by(id));
 const label=(p,id)=>{const l=lobby.querySelector('label[for="'+id+'"]');if(l)p.append(l);move(p,id)};
 button(home,"01  NOVÁ HRA",()=>show("solo"));
-const resume=button(home,"02  POKRAČOVAŤ",()=>window.dispatchEvent(new Event("ds:resume-solo")));resume.disabled=true;import("./storage/solo-save.js?v=hotfix62").then(({readSoloSave})=>{resume.disabled=!readSoloSave();resume.title=resume.disabled?"Žiadna uložená plavba":"Obnoviť poslednú sólo plavbu"}).catch(()=>{resume.title="Úložisko nedostupné"});
+const resume=button(home,"02  POKRAČOVAŤ",()=>window.dispatchEvent(new Event("ds:resume-solo")));resume.disabled=true;import("./storage/solo-save.js?v=hotfix63").then(({readSoloSave})=>{resume.disabled=!readSoloSave();resume.title=resume.disabled?"Žiadna uložená plavba":"Obnoviť poslednú sólo plavbu"}).catch(()=>{resume.title="Úložisko nedostupné"});
 button(home,"03  HRA PRE VIAC HRÁČOV",()=>show("multi"));
 let lastCode="";try{lastCode=localStorage.getItem("ds.lastGuestCode")||""}catch{}
-const reconnect=button(home,"04  POKRAČOVAŤ V CO-OP",()=>{show("multi");by("code").value=lastCode;by("join").click()});reconnect.disabled=!/^[A-Z2-9]{6}$/.test(lastCode);
+const reconnect=button(home,"04  POKRAČOVAŤ V CO-OP",()=>{show("multi");by("code").value=lastCode;by("join").click()});reconnect.disabled=!/^[A-Z2-9]{6}$/.test(lastCode);button(multi,"Zabudnúť starý svet / odpojiť",()=>{try{localStorage.removeItem("ds.lastGuestCode")}catch{}lastCode="";reconnect.disabled=true;by("code").value="";by("leaveCoop").click();});
 button(home,"05  NASTAVENIA",()=>show("settings"));
 label(solo,"difficulty");move(solo,"scenario");move(solo,"solo");move(solo,"training");button(solo,"‹ SPÄŤ",()=>show("home"));
-button(multi,"Nastaviť scenár a náročnosť",()=>show("solo"));move(multi,"host");move(multi,"code");move(multi,"join");button(multi,"‹ SPÄŤ",()=>show("home"));
+button(multi,"Nastaviť scenár a náročnosť",()=>show("solo"));move(multi,"host");move(multi,"code");move(multi,"join");move(multi,"leaveCoop");button(multi,"‹ SPÄŤ",()=>show("home"));
 by("join").addEventListener("click",()=>{const code=by("code").value.trim().toUpperCase();if(/^[A-Z2-9]{6}$/.test(code)){lastCode=code;try{localStorage.setItem("ds.lastGuestCode",code)}catch{}reconnect.disabled=false}});
 label(settings,"controlMode");label(settings,"controlSize");label(settings,"controlHand");label(settings,"controlOpacity");label(settings,"graphics");move(settings,"help");move(settings,"guide");move(settings,"records");button(settings,"‹ SPÄŤ",()=>show("home"));
 lobby.append(by("status"));show("home");
