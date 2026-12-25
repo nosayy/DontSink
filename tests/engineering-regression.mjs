@@ -20,3 +20,13 @@ assert.equal(circuits({...dry,midship:85}).pump,false);
 assert.equal(circuits({...dry,stern:85}).radio,true);
 assert.ok(tickEngine({fuel:100,throttle:2,engine:100,cooling:true,fire:false,engineTemp:72,dt:1,engineRoomFlood:90}).engine<100);
 console.log("Compartment cascade checks passed");
+
+import {tickPump} from "../systems/pump.js";
+const pump={pumpOn:true,power:true,pumpClog:false,pumpHealth:100,flood:30,dt:1,pumpMultiplier:1,localFlood:60};
+assert.equal(tickPump({...pump,localFlood:0}).flood,30);
+assert.ok(tickPump(pump).flood<tickPump({...pump,pumpHealth:25}).flood);
+assert.ok(tickPump({...pump,localFlood:80}).pumpHealth<tickPump({...pump,localFlood:30}).pumpHealth);
+assert.equal(tickPump({...pump,power:false}).flood,30);
+assert.equal(tickPump({...pump,pumpHealth:.01}).pumpOn,false);
+assert.ok(Math.abs(tickPump({...pump,localFlood:.3}).flood-29.9)<1e-8);
+console.log("Pump intake and wear checks passed");
