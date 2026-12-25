@@ -27,7 +27,7 @@ const button=(p,label,fn)=>{const b=document.createElement("button");b.type="but
 const move=(p,id)=>p.append(by(id));
 const label=(p,id)=>{const l=lobby.querySelector('label[for="'+id+'"]');if(l)p.append(l);move(p,id)};
 button(home,"01  NOVÁ HRA",()=>show("solo"));
-const resume=button(home,"02  POKRAČOVAŤ",()=>window.dispatchEvent(new Event("ds:resume-solo")));resume.disabled=true;import("./storage/solo-save.js?v=hotfix66").then(({readSoloSave})=>{resume.disabled=!readSoloSave();resume.title=resume.disabled?"Žiadna uložená plavba":"Obnoviť poslednú sólo plavbu"}).catch(()=>{resume.title="Úložisko nedostupné"});
+const resume=button(home,"02  POKRAČOVAŤ",()=>window.dispatchEvent(new Event("ds:resume-solo")));resume.disabled=true;import("./storage/solo-save.js?v=hotfix67").then(({readSoloSave})=>{resume.disabled=!readSoloSave();resume.title=resume.disabled?"Žiadna uložená plavba":"Obnoviť poslednú sólo plavbu"}).catch(()=>{resume.title="Úložisko nedostupné"});
 button(home,"03  HRA PRE VIAC HRÁČOV",()=>show("multi"));
 let lastCode="";try{lastCode=localStorage.getItem("ds.lastGuestCode")||""}catch{}
 const reconnect=button(home,"04  POKRAČOVAŤ V CO-OP",()=>{show("multi");by("code").value=lastCode;by("join").click()});reconnect.disabled=!/^[A-Z2-9]{6}$/.test(lastCode);button(multi,"Zabudnúť starý svet / odpojiť",()=>{try{localStorage.removeItem("ds.lastGuestCode")}catch{}lastCode="";reconnect.disabled=true;by("code").value="";by("leaveCoop").click();});
