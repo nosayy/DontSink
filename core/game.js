@@ -4,7 +4,7 @@ import {createFilmLighting} from "../gameplay/cinematic-lighting.js?v=film1";
 import {createCinematicCrew} from "../ship/cinematic-crew.js?v=film1";
 import {createCinematicHarbor} from "../ship/cinematic-harbor.js?v=film1";
 import {createCinematic} from "../gameplay/cinematics.js?v=film1";
-import {applyCinematicCamera} from "../gameplay/cinematic-camera.js?v=film1";
+import {applyCinematicCamera} from "../gameplay/cinematic-camera.js?v=film2";
 import {createMechanicalShark} from "../ship/cinematic-shark.js?v=film1";
 import {writeCoopWorld,readCoopWorld} from "../storage/coop-save.js?v=coop67";
 import {slideCargo,resolveCargoContacts} from "../items/cargo-physics.js?v=items69";
@@ -89,7 +89,7 @@ function beginFilm(kind){
  if(film||kind==="intro"&&filmIntroDone)return;
  if(kind==="intro")filmIntroDone=true;
  keys.clear();resetJoy();controls.sprint=false;
- filmHidden=["hud","stats","mute","msg","pad","sprint","aim","inventory","actions","restart","guide"].map(id=>document.getElementById(id)).filter(Boolean).map(el=>[el,el.style.visibility]);
+ filmHidden=["fps","fpsUI","hud","stats","mute","msg","pad","sprint","aim","inventory","actions","restart","guide"].map(id=>document.getElementById(id)).filter(Boolean).map(el=>[el,el.style.visibility]);
  for(const [el] of filmHidden)el.style.visibility="hidden";
  leaveVoyage.hidden=true;
  filmUI=document.createElement("div");filmUI.style.cssText="position:fixed;inset:0;z-index:9000;pointer-events:auto;display:flex;align-items:center;justify-content:center;color:white;text-align:center;font:700 24px sans-serif;touch-action:none";
