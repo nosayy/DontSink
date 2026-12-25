@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {tickEngine,engineOutput} from "../systems/engine.js";
-import {electricalTelemetry,tickElectrical} from "../systems/electrical.js";
+import {electricalTelemetry,tickElectrical,circuitState} from "../systems/electrical.js";
 function simulate(throttle,cooling){let state={fuel:100,throttle,engine:100,cooling,fire:false,engineTemp:35,dt:.1};for(let i=0;i<1800;i++)Object.assign(state,tickEngine(state));return state;}
 const idle=simulate(0,true),cruise=simulate(1,true),full=simulate(2,true),fault=simulate(2,false);
 assert.ok(idle.engineTemp<cruise.engineTemp&&cruise.engineTemp<full.engineTemp);
@@ -10,3 +10,13 @@ assert.ok(electricalTelemetry({...base,throttle:2}).generation>electricalTelemet
 assert.ok(tickElectrical({...base,generator:false,dt:.1}).battery<50);
 assert.equal(tickElectrical({...base,panelFlood:75,dt:.1}).power,false);
 console.log("Engine and electrical regression checks passed");
+
+const dry={bow:0,midship:0,stern:0};
+const circuits=compartments=>circuitState({power:true,battery:100,compartments});
+assert.equal(circuits({...dry,stern:85}).lighting,false);
+assert.equal(circuits({...dry,bow:95}).radio,false);
+assert.equal(circuits({...dry,bow:95}).lighting,true);
+assert.equal(circuits({...dry,midship:85}).pump,false);
+assert.equal(circuits({...dry,stern:85}).radio,true);
+assert.ok(tickEngine({fuel:100,throttle:2,engine:100,cooling:true,fire:false,engineTemp:72,dt:1,engineRoomFlood:90}).engine<100);
+console.log("Compartment cascade checks passed");
