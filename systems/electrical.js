@@ -1,8 +1,8 @@
 import {engineLoad} from "./engine.js?v=load102";
-export function electricalTelemetry({battery,generator,engine,fuel,pumpOn,power,throttle=0,fire=false,breakers={}}){
+export function electricalTelemetry({battery,generator,engine,fuel,pumpOn,power,throttle=0,fire=false,breakers={},searchlight=false}){
  const online=generator&&engine>25&&fuel>0;
  const generation=online?.48*Math.min(1,engine/100)*(.65+.35*engineLoad(throttle)):0;
- const demand=(power?.035:.015)+(power&&breakers.lighting!==false?.04:0)+(power&&pumpOn&&breakers.pump!==false?.22:0)+(fire&&power?.08:0)+(breakers.radio!==false&&battery>=5?.012:0);
+ const demand=(power?.035:.015)+(power&&breakers.lighting!==false?.04:0)+(power&&breakers.lighting!==false&&searchlight?.065:0)+(power&&pumpOn&&breakers.pump!==false?.22:0)+(fire&&power?.08:0)+(breakers.radio!==false&&battery>=5?.012:0);
  const emergency=!power&&battery>0;const voltage=power?Math.max(0,22+6*Math.min(1,battery/100)):0;
  return {online,generation,demand,voltage,emergency,net:generation-demand};
 }
