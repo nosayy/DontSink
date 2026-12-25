@@ -9,3 +9,7 @@ export function tickNavigation({sos,heading,rescueProgress,distance,dt,throttle,
  if(sos&&Math.abs(((heading-45+540)%360)-180)<=30)rescueProgress=Math.min(120,rescueProgress+travel);
  return {rescueProgress,distance:distance+travel};
 }
+
+export function advancePosition(east,north,heading,travel){const angle=heading*Math.PI/180;return {east:east+Math.sin(angle)*travel,north:north+Math.cos(angle)*travel};}
+export function bearingTo(east,north,targetEast,targetNorth){const dx=targetEast-east,dz=targetNorth-north;return {bearing:(Math.atan2(dx,dz)*180/Math.PI+360)%360,range:Math.hypot(dx,dz)};}
+export function compassPoint(heading){return ["S","SV","V","JV","J","JZ","Z","SZ"][Math.round(((heading%360+360)%360)/45)%8];}
