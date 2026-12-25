@@ -1,7 +1,7 @@
 export function nearHelm(px,pz){return Math.hypot(px,pz+3.1)<1.5||(Math.abs(px)<1.15&&pz<-4.05&&pz>-5.05)}
 export function radioNear(px,pz){return Math.hypot(px+.8,pz+3.1)<1.2||(Math.abs(px+.8)<.65&&pz<-4.05&&pz>-4.85)}
-export function steerState(dir,{heading,throttle,rudderFault,flood=0}){
- if(dir===0)throttle=(throttle+1)%3;else if(!rudderFault)heading=(heading+dir*15*(1-.55*Math.max(0,Math.min(1,flood/100)))+360)%360;
+export function steerState(dir,{heading,throttle,rudderFault,flood=0,storm=0}){
+ if(dir===0)throttle=(throttle+1)%3;else if(!rudderFault)heading=(heading+dir*15*(1-.55*Math.max(0,Math.min(1,flood/100)))*(1-.25*Math.max(0,Math.min(1,storm)))+360)%360;
  return {heading,throttle};
 }
 export function tickNavigation({rescueProgress,distance,dt,throttle,engine,fuel}){
@@ -17,6 +17,6 @@ export const voyageWaypoints=Object.freeze([{name:"BÓJA A",east:30,north:30,rad
 export function waypointAt(index,route=voyageWaypoints){return route[Math.max(0,Math.min(route.length-1,Math.floor(index)||0))];}
 export function advanceWaypoint(index,east,north,route=voyageWaypoints){const target=waypointAt(index,route);return Math.hypot(target.east-east,target.north-north)<=target.radius?Math.min(route.length,index+1):index;}
 
-export function seaCurrent(east,north,elapsed,seed=0,storm=0){const angle=seed*Math.PI*2+Math.sin(north*.008+elapsed*.002)*.65+Math.cos(east*.006)*.4;const speed=.045+.045*Math.max(0,Math.min(1,storm));return {east:Math.sin(angle)*speed,north:Math.cos(angle)*speed,speed,bearing:(angle*180/Math.PI%360+360)%360};}
+export function seaCurrent(east,north,elapsed,seed=0,storm=0){const angle=seed*Math.PI*2+Math.sin(north*.008+elapsed*.002)*.65+Math.cos(east*.006)*.4;const speed=.045+.135*Math.max(0,Math.min(1,storm));return {east:Math.sin(angle)*speed,north:Math.cos(angle)*speed,speed,bearing:(angle*180/Math.PI%360+360)%360};}
 
 export function generateVoyage(seed=0){let state=(Math.floor(seed*4294967295)>>>0)||123456789;const random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};const rotation=random()*Math.PI*2;const points=[];let east=0,north=0;for(let i=0;i<4;i++){const angle=rotation+(random()-.5)*1.8;const length=45+random()*30;east+=Math.sin(angle)*length;north+=Math.cos(angle)*length;points.push({name:i===3?"ZÁCHRANNÁ ZÓNA":"BÓJA "+String.fromCharCode(65+i),east,north,radius:i===3?12:8});}return points;}
