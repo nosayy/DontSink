@@ -1,7 +1,7 @@
 export function nearHelm(px,pz){return Math.hypot(px,pz+3.1)<1.5||(Math.abs(px)<1.15&&pz<-4.05&&pz>-5.05)}
 export function radioNear(px,pz){return Math.hypot(px+.8,pz+3.1)<1.2||(Math.abs(px+.8)<.65&&pz<-4.05&&pz>-4.85)}
-export function steerState(dir,{heading,throttle,rudderFault,flood=0,storm=0,gearbox=false}){
- if(dir===0)throttle=gearbox?(throttle===3?-1:throttle+1):(throttle+1)%3;else if(!rudderFault)heading=(heading+dir*15*(1-.55*Math.max(0,Math.min(1,flood/100)))*(1-.25*Math.max(0,Math.min(1,storm)))+360)%360;
+export function steerState(dir,{heading,throttle,rudderFault,flood=0,storm=0,gearbox=false,speed=0}){
+ if(dir===0)throttle=gearbox?(throttle===3?-1:throttle+1):(throttle+1)%3;else if(!rudderFault)heading=(heading+dir*(gearbox?rudderResponse(speed,throttle):15)*(1-.55*Math.max(0,Math.min(1,flood/100)))*(1-.25*Math.max(0,Math.min(1,storm)))+360)%360;
  return {heading,throttle};
 }
 export const KNOT_TO_MS=1852/3600;
@@ -32,3 +32,5 @@ export function approachSpeed(speed,target,dt){const step=Math.max(0,dt)*(target
 export const gearboxKnots=Object.freeze([-3,0,4,10,14]);
 export function gearboxTarget(gear){return Number.isInteger(gear)&&gear>=-1&&gear<=3?gearboxKnots[gear+1]:0;}
 export function approachSignedSpeed(speed,target,dt){if(speed*target<0)target=0;const rate=Math.abs(target)>Math.abs(speed)?.65:1.05;return speed+Math.sign(target-speed)*Math.min(Math.abs(target-speed),Math.max(0,dt)*rate);}
+
+export function rudderResponse(speed,gear){const magnitude=Math.abs(speed);if(magnitude<.15)return 0;const authority=Math.min(1,magnitude/4);const highSpeed=1-.45*Math.min(1,Math.max(0,magnitude-4)/10);return 15*authority*highSpeed*(speed<0?-1:1);}
