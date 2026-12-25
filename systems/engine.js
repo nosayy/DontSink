@@ -12,4 +12,6 @@ export function tickFuel({fuel,dt,throttle,fuelMultiplier,engineTemp,fuelLeak}){
  return Math.max(0,fuel-dt*(.015+throttle*.065)*fuelMultiplier*(engineTemp>100?1.15:1)-dt*(fuelLeak?.22:0));
 }
 
-export function applyEngineAction(label,{cooling,engineTemp,engine,fuel}){if(label==="CHLADENIE"){cooling=true;engineTemp=Math.max(55,engineTemp-15)}else if(label==="OCHLADIŤ"){engineTemp=Math.max(65,engineTemp-25)}else if(label==="OPRAVIŤ MOTOR")engine=Math.min(100,engine+35);else if(label==="DOPLNIŤ PALIVO")fuel=Math.min(100,fuel+35);return {cooling,engineTemp,engine,fuel};}
+export function applyEngineAction(label,{cooling,engineTemp,engine,fuel}){if(label==="CHLADENIE"){cooling=true;engineTemp=Math.max(25,engineTemp-8)}else if(label==="OCHLADIŤ"){engineTemp=Math.max(25,engineTemp-18)}else if(label==="OPRAVIŤ MOTOR"&&engineTemp<=95&&cooling)engine=Math.min(100,engine+20);else if(label==="DOPLNIŤ PALIVO")fuel=Math.min(100,fuel+35);return {cooling,engineTemp,engine,fuel};}
+
+export function engineOutput({engine,engineTemp,cooling,fuel}){if(fuel<=0||engine<=0)return 0;const condition=Math.max(0,Math.min(1,engine/100));const heat=1-Math.max(0,Math.min(.65,(engineTemp-90)/65));return condition*heat*(cooling?1:.85);}
