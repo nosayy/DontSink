@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {generateVoyage,advanceWaypoint,advancePosition,bearingTo,steerState,seaCurrent,gearboxTarget,propulsionKnots,approachSignedSpeed,rudderResponse,KNOT_TO_MS} from "../systems/navigation.js";
-import {generateReefs,generateDebris,updateDebris,nearestHazard,generateWeatherZones,localWeather,collisionImpact} from "../world/navigation-hazards.js";
+import {generateReefs,generateDebris,updateDebris,nearestHazard,generateWeatherZones,localWeather,collisionImpact,sweptHazard,collisionThrottle} from "../world/navigation-hazards.js";
 import {isRescued,pressureScore,allowsEvent} from "../gameplay/rules.js";
 for(let i=0;i<100;i++){
  const seed=i/100,route=generateVoyage(seed);
@@ -54,3 +54,11 @@ assert.ok(rudderResponse(14,3)<rudderResponse(4,1));
 assert.ok(advancePosition(0,0,0,-3*KNOT_TO_MS).north<0);
 assert.equal(steerState(0,{...helm,throttle:3,gearbox:true}).throttle,-1);
 console.log("Navigation regression checks passed");
+
+const obstacle={east:5,north:0,radius:1,kind:"reef"};
+assert.equal(sweptHazard([obstacle],0,0,10,0).range,-1);
+assert.equal(sweptHazard([obstacle],0,3,10,3).range,2);
+assert.equal(sweptHazard([obstacle],0,0,0,0).range,4);
+assert.equal(collisionThrottle(.18,1),1);
+assert.equal(collisionThrottle(0,1),0);
+assert.equal(collisionThrottle(2,1),2);
