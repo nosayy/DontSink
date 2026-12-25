@@ -1,6 +1,6 @@
 import {createCinematicSplash} from "../ship/cinematic-splash.js?v=film1";
 import {createCinematicAudio} from "../audio/cinematic-audio.js?v=film2";
-import {createFilmLighting} from "../gameplay/cinematic-lighting.js?v=film2";
+import {createFilmLighting} from "../gameplay/cinematic-lighting.js?v=film3";
 import {createCinematicCrew} from "../ship/cinematic-crew.js?v=film5";
 import {createCinematicHarbor} from "../ship/cinematic-harbor.js?v=film3";
 import {createCinematic} from "../gameplay/cinematics.js?v=film1";
@@ -101,8 +101,8 @@ function beginFilm(kind){
 for(const event of ["keydown","keyup"])window.addEventListener(event,e=>{if(film){e.preventDefault();e.stopImmediatePropagation();}},true);
 function renderFilm(dt){
  const active=film;const t=active.tick(dt);if(!film)return;
- const p=applyCinematicCamera(T,camera,boat,active.kind,t);filmHarbor?.update(active.kind,t);filmCrew?.update(active.kind,t);filmLighting?.update(active.kind,t);filmAudio?.update(t);oceanUniforms.uTime.value=performance.now()*.001;oceanUniforms.uStorm.value=active.kind==="intro"?Math.max(0,Math.min(1,(t-35)/15))*.7:Math.max(0,Math.min(1,(t-20)/15))*.4;
- oceanUniforms.uNight.value=active.kind==="intro"?Math.max(0,Math.min(.55,(t-35)/30)):Math.max(0,Math.min(.8,(t-20)/25));if(t-(active.lastOceanTime??-1)>.033){active.lastOceanTime=t;updateOceanSurface(sea.geometry,oceanUniforms.uTime.value,oceanUniforms.uStorm.value);}if(filmShark){filmShark.root.visible=t>=35;filmShark.root.position.set(0,-5+Math.min(1,Math.max(0,(t-35)/12))*6,-55+Math.min(1,Math.max(0,(t-35)/20))*11);filmShark.update(t);filmSplash?.update(t,filmShark.root.position.x,filmShark.root.position.z);}
+ const p=applyCinematicCamera(T,camera,boat,active.kind,t);filmHarbor?.update(active.kind,t);filmCrew?.update(active.kind,t);filmLighting?.update(active.kind,t);filmAudio?.update(t);oceanUniforms.uTime.value=performance.now()*.001;oceanUniforms.uStorm.value=active.kind==="intro"?Math.max(0,Math.min(1,(t-35)/15))*.7*(1-Math.max(0,Math.min(1,(t-51)/8))):Math.max(0,Math.min(1,(t-20)/15))*.4;
+ oceanUniforms.uNight.value=active.kind==="intro"?Math.max(0,Math.min(.55,(t-35)/30))*(1-Math.max(0,Math.min(1,(t-51)/8))):Math.max(0,Math.min(.8,(t-20)/25));if(t-(active.lastOceanTime??-1)>.033){active.lastOceanTime=t;updateOceanSurface(sea.geometry,oceanUniforms.uTime.value,oceanUniforms.uStorm.value);}if(filmShark){filmShark.root.visible=t>=35;filmShark.root.position.set(0,-5+Math.min(1,Math.max(0,(t-35)/12))*6,-55+Math.min(1,Math.max(0,(t-35)/20))*11);filmShark.update(t);filmSplash?.update(t,filmShark.root.position.x,filmShark.root.position.z);}
  filmUI.style.background="rgba(0,0,0,"+p.black+")";
  if(active.kind==="outro"&&t>=56)filmUI.textContent="DON'T SINK! II — TO BE CONTINUED...";
  renderer.render(scene,camera);
