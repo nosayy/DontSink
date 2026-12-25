@@ -16,9 +16,10 @@ export function createMechanicalShark(T){
  const fin=mesh(new T.ConeGeometry(1,3.8,3),steel,side*2.25,-.45,.8,.65,1,1.3);fin.rotation.z=-side*1.2;
  }
  const dorsal=mesh(new T.ConeGeometry(1.2,3.4,3),steel,0,2.1,.7,.5,1,1.8);dorsal.rotation.x=.3;
+ for(let i=0;i<7;i++){const z=-2.2+i*.78;for(const side of [-1,1]){const plate=mesh(new T.BoxGeometry(.14,.65,.62),dark,side*(1.85-.035*Math.abs(z)),.48,z);plate.rotation.z=-side*.32;mesh(new T.SphereGeometry(.075,8,6),steel,side*1.94,.56,z);}}
  const tail=new T.Group();tail.position.z=5;root.add(tail);
  mesh(new T.ConeGeometry(.8,3.8,3),steel,0,1.2,1,.6,1,1,tail);
  const lower=mesh(new T.ConeGeometry(.65,2.7,3),steel,0,-1,1,.6,1,1,tail);lower.rotation.z=Math.PI;
- root.visible=false;
+ root.rotation.y=Math.PI;root.visible=false;
  return {root,update(t){tail.rotation.y=Math.sin(t*2)*.28;jaw.rotation.x=.12+.14*Math.sin(t*1.4);},dispose(){root.traverse(o=>o.geometry?.dispose());steel.dispose();dark.dispose();red.dispose();root.removeFromParent();}};
 }
