@@ -62,3 +62,6 @@ assert.equal(sweptHazard([obstacle],0,0,0,0).range,4);
 assert.equal(collisionThrottle(.18,1),1);
 assert.equal(collisionThrottle(0,1),0);
 assert.equal(collisionThrottle(2,1),2);
+
+import {rescueTime as difficultyRescueTime,phaseAt as difficultyPhase,isRescued as difficultyRescued} from "../gameplay/rules.js";
+for(const [difficulty,time] of [["easy",240],["normal",360],["hard",480]]){assert.equal(difficultyRescueTime("classic",difficulty),time);assert.equal(difficultyRescued("classic",true,120,time-1,difficulty),false);assert.equal(difficultyRescued("classic",true,120,time,difficulty),true);assert.equal(difficultyPhase(time,0,"classic",difficulty),"ZÁCHRANA");assert.equal(difficultyRescued("endless",true,120,time,difficulty),false);}
