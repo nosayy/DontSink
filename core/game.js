@@ -51,7 +51,7 @@ import {tickEngine,tickFuel,applyEngineAction,engineOutput} from "../systems/eng
 import {tickElectrical,applyElectricalAction,electricalTelemetry,circuitState} from "../systems/electrical.js?v=electrical68b";
 import {updateBuoyancy} from "../ship/buoyancy.js?v=hotfix69";
 import {waveHeight as oceanWaveHeight,updateOceanSurface} from "../world/waves.js?v=hotfix69";
-import {smooth,weatherAt,nightAt} from "../world/weather.js?v=hotfix69";
+import {smooth,weatherAt,nightAt} from "../world/weather.js?v=weather74";
 import {updateAudio,sound,toggleMute} from "../audio/audio-engine.js?v=hotfix69";
 import {difficultySettings,pressureScore,allowsEvent,tickDirector,isRescued} from "../gameplay/rules.js?v=hotfix69";
 
