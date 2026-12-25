@@ -18,5 +18,5 @@ export function createCinematicHarbor(T){
  for(let i=0;i<7;i++)box(1.1,1.1,1.1,8+(i%2)*1.3,.8,-9+Math.floor(i/2)*1.4,3);
  box(.6,9,.6,9,4.5,-25,4);box(8,.4,.4,6,9,-25,4);box(.12,4,.12,2.3,7,-25,2);
  root.visible=false;
- return {root,update(kind,t){root.visible=kind==="intro"?t<35:t<20;root.position.z=kind==="intro"?Math.max(0,t-20)*1.8:Math.max(0,20-t)*1.1;},dispose(){root.traverse(o=>o.geometry?.dispose());materials.forEach(m=>m.dispose());root.removeFromParent();}};
+ return {root,update(kind,t){root.visible=true;const depart=Math.max(0,t-20);root.position.z=kind==="intro"?depart*1.1+depart*depart*.065:Math.max(0,20-t)*1.1;gang.visible=kind==="intro"?t<20:t>=12;},dispose(){root.traverse(o=>o.geometry?.dispose());materials.forEach(m=>m.dispose());root.removeFromParent();}};
 }
