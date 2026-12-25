@@ -36,3 +36,14 @@ assert.ok(tickEngine(fireState).engine<100);
 assert.ok(tickEngine({...fireState,fuelLeak:true}).engine<tickEngine(fireState).engine);
 assert.equal(tickEngine({...fireState,fire:false,fuelLeak:true}).engine,100);
 console.log("Fire and fuel leak cascade checks passed");
+
+import {stabilityTargets} from "../ship/buoyancy.js";
+const calm={elapsed:0,wind:0,cargoItems:[],flood:30};
+const balanced=stabilityTargets({...calm,compartments:{bow:30,midship:30,stern:30}});
+const aft=stabilityTargets({...calm,compartments:{bow:0,midship:0,stern:90}});
+const fore=stabilityTargets({...calm,compartments:{bow:90,midship:0,stern:0}});
+assert.ok(aft.pitch>balanced.pitch&&fore.pitch<balanced.pitch);
+assert.ok(aft.restoring<balanced.restoring);
+assert.ok(Math.abs(aft.pitch+fore.pitch)<1e-8);
+assert.ok(stabilityTargets({...calm,flood:100,compartments:{bow:100,midship:100,stern:100}}).restoring>=.30);
+console.log("Asymmetric flooding stability checks passed");
