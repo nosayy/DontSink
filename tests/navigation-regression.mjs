@@ -4,7 +4,7 @@ import {generateReefs,generateDebris,updateDebris,nearestHazard,generateWeatherZ
 import {isRescued,pressureScore,allowsEvent} from "../gameplay/rules.js";
 for(let i=0;i<100;i++){
  const seed=i/100,route=generateVoyage(seed);
- assert.deepEqual(route,generateVoyage(seed));assert.equal(route.length,4);
+ assert.deepEqual(route,generateVoyage(seed));assert.equal(route.length,4);let previous={east:0,north:0};for(const point of route){const leg=Math.hypot(point.east-previous.east,point.north-previous.north);assert.ok(leg>=179.999&&leg<=280.001);previous=point;}
  let n=0;for(const p of route){n=advanceWaypoint(n,p.east,p.north,route);}assert.equal(n,4);
  const a=generateDebris(route,seed),b=generateDebris(route,seed);updateDebris(a,42);updateDebris(b,42);assert.deepEqual(a,b);updateDebris(a,42);assert.deepEqual(a,b);
  const reefs=generateReefs(route,seed);assert.ok(nearestHazard(reefs,reefs[0].east,reefs[0].north).range<0);
