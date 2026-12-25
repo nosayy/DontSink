@@ -1,6 +1,6 @@
 export function electricalTelemetry({battery,generator,engine,fuel,pumpOn,power,throttle=0,fire=false,breakers={}}){
  const online=generator&&engine>25&&fuel>0;
- const generation=online?.48*Math.min(1,engine/100)*(.65+.35*Math.min(1,Math.max(0,throttle))):0;
+ const generation=online?.48*Math.min(1,engine/100)*(.65+.35*Math.min(1,Math.max(0,throttle/2))):0;
  const demand=(power?.035:.015)+(power&&breakers.lighting!==false?.04:0)+(power&&pumpOn&&breakers.pump!==false?.22:0)+(fire&&power?.08:0)+(breakers.radio!==false&&battery>=5?.012:0);
  const emergency=!power&&battery>0;const voltage=power?Math.max(0,22+6*Math.min(1,battery/100)):0;
  return {online,generation,demand,voltage,emergency,net:generation-demand};
@@ -8,7 +8,7 @@ export function electricalTelemetry({battery,generator,engine,fuel,pumpOn,power,
 export function tickElectrical(state){
  const {dt}=state;let {battery,power}=state;
  const {net}=electricalTelemetry(state);
- battery=Math.max(0,Math.min(100,battery+Math.max(0,Math.min(.1,dt))*net));
+ battery=Math.max(0,Math.min(100,battery+Math.max(0,Math.min(.25,dt))*net));
  if(battery<=0||Math.max(0,state.panelFlood??0)>=75)power=false;
  return {battery,power};
 }
