@@ -25,3 +25,5 @@ export function advanceWaypoint(index,east,north,route=voyageWaypoints){const ta
 export function seaCurrent(east,north,elapsed,seed=0,storm=0){const angle=seed*Math.PI*2+Math.sin(north*.008+elapsed*.002)*.65+Math.cos(east*.006)*.4;const speed=.045+.135*Math.max(0,Math.min(1,storm));return {east:Math.sin(angle)*speed,north:Math.cos(angle)*speed,speed,bearing:(angle*180/Math.PI%360+360)%360};}
 
 export function generateVoyage(seed=0){let state=(Math.floor(seed*4294967295)>>>0)||123456789;const random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};const rotation=random()*Math.PI*2;const points=[];let east=0,north=0;for(let i=0;i<4;i++){const angle=rotation+(random()-.5)*1.8;const length=45+random()*30;east+=Math.sin(angle)*length;north+=Math.cos(angle)*length;points.push({name:i===3?"ZÁCHRANNÁ ZÓNA":"BÓJA "+String.fromCharCode(65+i),east,north,radius:i===3?12:8});}return points;}
+
+export function approachSpeed(speed,target,dt){const step=Math.max(0,dt)*(target>speed?.65:1.05);return speed+Math.sign(target-speed)*Math.min(Math.abs(target-speed),step);}
