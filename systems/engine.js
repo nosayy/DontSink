@@ -17,3 +17,7 @@ export function tickFuel({fuel,dt,throttle,fuelMultiplier,engineTemp,fuelLeak}){
 export function applyEngineAction(label,{cooling,engineTemp,engine,fuel}){if(label==="CHLADENIE"){cooling=true;engineTemp=Math.max(25,engineTemp-8)}else if(label==="OCHLADIŤ"){engineTemp=Math.max(25,engineTemp-18)}else if(label==="OPRAVIŤ MOTOR"&&engineTemp<=95&&cooling)engine=Math.min(100,engine+20);else if(label==="DOPLNIŤ PALIVO")fuel=Math.min(100,fuel+35);return {cooling,engineTemp,engine,fuel};}
 
 export function engineOutput({engine,engineTemp,cooling,fuel}){if(fuel<=0||engine<=0)return 0;const condition=Math.max(0,Math.min(1,engine/100));const heat=1-Math.max(0,Math.min(.65,(engineTemp-90)/65));return condition*heat*(cooling?1:.85);}
+
+// Reserve fuel is measured in tank percentage points.
+export function refuelFromReserve(fuel,reserve){const amount=Math.max(0,Math.min(35,100-fuel,reserve));return {fuel:fuel+amount,reserve:reserve-amount};}
+export function voyageSupplies(difficulty){return difficulty==="easy"?{fuelReserve:105,boardReserve:24}:difficulty==="hard"?{fuelReserve:35,boardReserve:9}:{fuelReserve:70,boardReserve:15};}
