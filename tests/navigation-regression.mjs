@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {generateVoyage,advanceWaypoint,advancePosition,bearingTo} from "../systems/navigation.js";
-import {generateReefs,generateDebris,updateDebris,nearestHazard,generateWeatherZones,localWeather} from "../world/navigation-hazards.js";
+import {generateReefs,generateDebris,updateDebris,nearestHazard,generateWeatherZones,localWeather,collisionImpact} from "../world/navigation-hazards.js";
 import {isRescued} from "../gameplay/rules.js";
 for(let i=0;i<100;i++){
  const seed=i/100,route=generateVoyage(seed);
@@ -15,4 +15,13 @@ assert.equal(bearingTo(0,0,10,0).bearing,90);
 assert.equal(isRescued("classic",true,120,600),true);
 assert.equal(isRescued("classic",false,120,600),false);
 assert.equal(isRescued("classic",true,90,600),false);
+for(const kind of ["reef","shoal","container","wreckage"]){
+ assert.deepEqual(collisionImpact(kind,0),{damage:0,hp:0});
+ assert.ok(collisionImpact(kind,2).damage>collisionImpact(kind,1).damage);
+ assert.ok(collisionImpact(kind,2).hp>collisionImpact(kind,1).hp);
+}
+assert.deepEqual(collisionImpact("reef",2),{damage:12,hp:3});
+assert.deepEqual(collisionImpact("shoal",2),{damage:10,hp:2});
+assert.deepEqual(collisionImpact("container",2),{damage:12,hp:3});
+assert.deepEqual(collisionImpact("wreckage",2),{damage:7,hp:2});
 console.log("Navigation regression checks passed");
