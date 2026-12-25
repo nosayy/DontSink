@@ -4,8 +4,13 @@ export function steerState(dir,{heading,throttle,rudderFault,flood=0,storm=0}){
  if(dir===0)throttle=(throttle+1)%3;else if(!rudderFault)heading=(heading+dir*15*(1-.55*Math.max(0,Math.min(1,flood/100)))*(1-.25*Math.max(0,Math.min(1,storm)))+360)%360;
  return {heading,throttle};
 }
-export function tickNavigation({rescueProgress,distance,dt,throttle,engine,fuel}){
- const travel=dt*throttle*engine/100*(fuel>0?1:0)*.8;
+export const KNOT_TO_MS=1852/3600;
+export function propulsionKnots({throttle,engine,fuel,flood=0,storm=0}){
+ const power=Math.max(0,Math.min(1,engine/100));
+ return fuel>0?Math.max(0,Math.min(2,throttle))*7*power*(1-.45*Math.max(0,Math.min(1,flood/100)))*(1-.2*Math.max(0,Math.min(1,storm))):0;
+}
+export function tickNavigation({rescueProgress,distance,dt,throttle,engine,fuel,flood=0,storm=0}){
+ const travel=dt*propulsionKnots({throttle,engine,fuel,flood,storm})*KNOT_TO_MS;
  return {rescueProgress,distance:distance+travel};
 }
 
