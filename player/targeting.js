@@ -1,0 +1,1 @@
+export function nearestLeak(leaks,x,z,range=1.8){let best=null,distance=range*range;for(const leak of leaks){const dx=leak.position.x-x,dz=leak.position.z-z,d=dx*dx+dz*dz;if(d<distance){best=leak;distance=d;}}return best;}
