@@ -52,3 +52,12 @@ function recover(flood){const boat={rotation:{x:0,z:.25},position:{y:0}};for(let
 assert.ok(recover(90)>recover(0));
 assert.ok(recover(0)>=0&&recover(90)<=.32);
 console.log("Damaged vessel recovery checks passed");
+
+import {steerState} from "../systems/navigation.js";
+const helm={heading:0,throttle:1,rudderFault:false};
+assert.equal(steerState(1,helm).heading,15);
+assert.ok(steerState(1,{...helm,flood:90}).heading<15);
+assert.equal(steerState(1,{...helm,rudderFault:true}).heading,0);
+assert.equal(steerState(0,{...helm,flood:90}).throttle,2);
+assert.ok(steerState(-1,{...helm,flood:90}).heading>345);
+console.log("Flood-dependent helm checks passed");
