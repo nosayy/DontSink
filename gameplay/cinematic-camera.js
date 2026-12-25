@@ -25,7 +25,7 @@ export function cinematicPose(kind,time){
  const t=Math.max(0,Math.min(60,time));
  let i=0;while(i<keys.length-2&&t>keys[i+1][0])i++;
  const a=keys[i],b=keys[i+1],u=smooth((t-a[0])/(b[0]-a[0]));
- const position=mix(a[1],b[1],u);if(kind==="intro"&&t>=35&&t<58){const strength=smooth((t-35)/5)*(1-smooth((t-53)/5));position[0]+=Math.sin(t*1.7)*.28*strength;position[1]+=Math.sin(t*2.4)*.18*strength;}return {position,target:mix(a[2],b[2],u),fov:kind==="outro"?60-25*smooth((t-35)/20):55,black:kind==="outro"?smooth((t-55)/1.5):Math.max(1-smooth(t/2),smooth((t-58)/2))};
+ const position=mix(a[1],b[1],u);if(kind==="intro"&&t>=9&&t<10)position[1]+=Math.sin(Math.PI*u)*5;if(kind==="intro"&&t>=35&&t<58){const strength=smooth((t-35)/5)*(1-smooth((t-53)/5));position[0]+=Math.sin(t*1.7)*.28*strength;position[1]+=Math.sin(t*2.4)*.18*strength;}return {position,target:mix(a[2],b[2],u),fov:kind==="outro"?60-25*smooth((t-35)/20):55,black:kind==="outro"?smooth((t-55)/1.5):Math.max(1-smooth(t/2),smooth((t-58)/2))};
 }
 export function applyCinematicCamera(T,camera,boat,kind,time){
  const p=cinematicPose(kind,time);
