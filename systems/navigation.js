@@ -17,3 +17,5 @@ export function compassPoint(heading){return ["S","SV","V","JV","J","JZ","Z","SZ
 export const voyageWaypoints=Object.freeze([{name:"BÓJA A",east:30,north:30,radius:8},{name:"BÓJA B",east:60,north:60,radius:8},{name:"ZÁCHRANNÁ ZÓNA",east:85,north:85,radius:12}].map(Object.freeze));
 export function waypointAt(index){return voyageWaypoints[Math.max(0,Math.min(voyageWaypoints.length-1,Math.floor(index)||0))];}
 export function advanceWaypoint(index,east,north){const target=waypointAt(index);return Math.hypot(target.east-east,target.north-north)<=target.radius?Math.min(voyageWaypoints.length,index+1):index;}
+
+export function seaCurrent(east,north,elapsed,seed=0,storm=0){const angle=seed*Math.PI*2+Math.sin(north*.008+elapsed*.002)*.65+Math.cos(east*.006)*.4;const speed=.045+.045*Math.max(0,Math.min(1,storm));return {east:Math.sin(angle)*speed,north:Math.cos(angle)*speed,speed,bearing:(angle*180/Math.PI%360+360)%360};}
