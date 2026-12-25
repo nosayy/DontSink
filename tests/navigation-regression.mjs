@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {generateVoyage,advanceWaypoint,advancePosition,bearingTo,steerState,seaCurrent} from "../systems/navigation.js";
+import {generateVoyage,advanceWaypoint,advancePosition,bearingTo,steerState,seaCurrent,gearboxTarget,propulsionKnots,approachSignedSpeed,rudderResponse,KNOT_TO_MS} from "../systems/navigation.js";
 import {generateReefs,generateDebris,updateDebris,nearestHazard,generateWeatherZones,localWeather,collisionImpact} from "../world/navigation-hazards.js";
 import {isRescued,pressureScore,allowsEvent} from "../gameplay/rules.js";
 for(let i=0;i<100;i++){
@@ -38,4 +38,19 @@ assert.equal(steerState(1,{...helm,rudderFault:true,storm:1}).heading,0);
 assert.equal(steerState(0,{...helm,storm:1}).throttle,2);
 assert.equal(steerState(-1,helm).heading,345);
 assert.ok(Math.abs(seaCurrent(0,0,0,0,1).speed/seaCurrent(0,0,0,0,0).speed-4)<1e-8);
+for(const [gear,knots] of [[-1,-3],[0,0],[1,4],[2,10],[3,14]]) {
+ assert.equal(gearboxTarget(gear),knots);
+ assert.equal(propulsionKnots({throttle:gear,engine:100,fuel:100,gearbox:true}),knots);
+ assert.equal(Math.abs(propulsionKnots({throttle:gear,engine:100,fuel:0,gearbox:true})),0);
+}
+assert.equal(gearboxTarget(99),0);
+assert.equal(approachSignedSpeed(10,-3,20),0);
+assert.equal(approachSignedSpeed(0,-3,10),-3);
+assert.equal(approachSignedSpeed(-3,14,10),0);
+assert.equal(approachSignedSpeed(0,14,100),14);
+assert.equal(rudderResponse(0,0),0);
+assert.ok(rudderResponse(-3,-1)<0);
+assert.ok(rudderResponse(14,3)<rudderResponse(4,1));
+assert.ok(advancePosition(0,0,0,-3*KNOT_TO_MS).north<0);
+assert.equal(steerState(0,{...helm,throttle:3,gearbox:true}).throttle,-1);
 console.log("Navigation regression checks passed");
