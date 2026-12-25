@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {generateVoyage,advanceWaypoint,advancePosition,bearingTo} from "../systems/navigation.js";
+import {generateVoyage,advanceWaypoint,advancePosition,bearingTo,steerState,seaCurrent} from "../systems/navigation.js";
 import {generateReefs,generateDebris,updateDebris,nearestHazard,generateWeatherZones,localWeather,collisionImpact} from "../world/navigation-hazards.js";
 import {isRescued,pressureScore,allowsEvent} from "../gameplay/rules.js";
 for(let i=0;i<100;i++){
@@ -30,4 +30,12 @@ for(const hp of [1,2,3])assert.equal(pressureScore({...healthy,leaks:[{userData:
 assert.equal(pressureScore({...healthy,fire:true,looseCargo:true}),4);
 assert.equal(allowsEvent(100,0,20,()=>3,()=>4,2),false);
 assert.equal(allowsEvent(100,0,20,()=>1,()=>4,2),true);
+const helm={heading:0,throttle:1,rudderFault:false,flood:0};
+assert.equal(steerState(1,helm).heading,15);
+assert.equal(steerState(1,{...helm,storm:1}).heading,11.25);
+assert.ok(Math.abs(steerState(1,{...helm,flood:75,storm:1}).heading-6.609375)<1e-8);
+assert.equal(steerState(1,{...helm,rudderFault:true,storm:1}).heading,0);
+assert.equal(steerState(0,{...helm,storm:1}).throttle,2);
+assert.equal(steerState(-1,helm).heading,345);
+assert.ok(Math.abs(seaCurrent(0,0,0,0,1).speed/seaCurrent(0,0,0,0,0).speed-4)<1e-8);
 console.log("Navigation regression checks passed");
