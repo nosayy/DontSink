@@ -1,3 +1,4 @@
+import {createCinematicCrew} from "../ship/cinematic-crew.js?v=film1";
 import {createCinematicHarbor} from "../ship/cinematic-harbor.js?v=film1";
 import {createCinematic} from "../gameplay/cinematics.js?v=film1";
 import {applyCinematicCamera} from "../gameplay/cinematic-camera.js?v=film1";
@@ -80,7 +81,7 @@ let lastSoloSaveAt=-Infinity,soloSaveCleared=false;
 function persistSoloVoyage(force=false){if(mode!=="solo"||training||!running)return;if(ended){if(!soloSaveCleared)soloSaveCleared=clearSoloSave();return}if(!force&&elapsed-lastSoloSaveAt<15)return;lastSoloSaveAt=elapsed;writeSoloSave(captureSoloState());}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){persistSoloVoyage(true);persistCoopWorld(true)}});
 window.addEventListener("pagehide",()=>{persistSoloVoyage(true);persistCoopWorld(true)});
-let firstFrameReady=false;function frame(){try{frameTick();if(!firstFrameReady){firstFrameReady=true;window.dsLoading?.done();}requestAnimationFrame(frame);}catch(error){console.error("DontSink frame failure",error);if(!firstFrameReady)window.dsLoading?.fail(error);running=false;awaitingWorld=false;cancelGuestReconnect();const failedConn=conn;conn=null;try{failedConn?.close()}catch{}lobby.style.display="grid";status.textContent="Chyba hry ("+mode+"): "+(error?.message||String(error));const restartButton=document.createElement("button");restartButton.textContent="Reštartovať hru";restartButton.onclick=()=>location.reload();lobby.append(restartButton);}}let film=null,filmShark=null,filmHarbor=null,filmDone=false,filmIntroDone=false,filmUI=null,filmHidden=[];
+let firstFrameReady=false;function frame(){try{frameTick();if(!firstFrameReady){firstFrameReady=true;window.dsLoading?.done();}requestAnimationFrame(frame);}catch(error){console.error("DontSink frame failure",error);if(!firstFrameReady)window.dsLoading?.fail(error);running=false;awaitingWorld=false;cancelGuestReconnect();const failedConn=conn;conn=null;try{failedConn?.close()}catch{}lobby.style.display="grid";status.textContent="Chyba hry ("+mode+"): "+(error?.message||String(error));const restartButton=document.createElement("button");restartButton.textContent="Reštartovať hru";restartButton.onclick=()=>location.reload();lobby.append(restartButton);}}let film=null,filmShark=null,filmHarbor=null,filmCrew=null,filmDone=false,filmIntroDone=false,filmUI=null,filmHidden=[];
 function beginFilm(kind){
  if(film||kind==="intro"&&filmIntroDone)return;
  if(kind==="intro")filmIntroDone=true;
@@ -89,14 +90,14 @@ function beginFilm(kind){
  for(const [el] of filmHidden)el.style.visibility="hidden";
  leaveVoyage.hidden=true;
  filmUI=document.createElement("div");filmUI.style.cssText="position:fixed;inset:0;z-index:9000;pointer-events:auto;display:flex;align-items:center;justify-content:center;color:white;text-align:center;font:700 24px sans-serif;touch-action:none";
- document.body.append(filmUI);filmHarbor=createCinematicHarbor(T);boat.add(filmHarbor.root);
+ document.body.append(filmUI);filmHarbor=createCinematicHarbor(T);boat.add(filmHarbor.root);filmCrew=createCinematicCrew(T,mode==="solo"?1:2);boat.add(filmCrew.root);
  if(kind==="outro"){filmShark=createMechanicalShark(T);boat.add(filmShark.root);}
- film=createCinematic(kind,()=>{for(const [el,v] of filmHidden)el.style.visibility=v;filmUI.remove();filmUI=null;filmShark?.dispose();filmShark=null;filmHarbor?.dispose();filmHarbor=null;film=null;camera.fov=70;camera.updateProjectionMatrix();keys.clear();resetJoy();});
+ film=createCinematic(kind,()=>{for(const [el,v] of filmHidden)el.style.visibility=v;filmUI.remove();filmUI=null;filmShark?.dispose();filmShark=null;filmHarbor?.dispose();filmHarbor=null;filmCrew?.dispose();filmCrew=null;film=null;camera.fov=70;camera.updateProjectionMatrix();keys.clear();resetJoy();});
  if(kind==="intro"){const skip=document.createElement("button");skip.textContent="Preskočiť úvod";skip.style.cssText="position:absolute;bottom:24px;right:24px;padding:12px";skip.onclick=()=>{if(mode==="guest"){conn?.send({type:"filmSkipRequest"});return;}if(mode==="host")conn?.send({type:"filmSkip"});film?.skip();};filmUI.append(skip);}
 }
 function renderFilm(dt){
  const active=film;const t=active.tick(dt);if(!film)return;
- const p=applyCinematicCamera(T,camera,boat,active.kind,t);filmHarbor?.update(active.kind,t);
+ const p=applyCinematicCamera(T,camera,boat,active.kind,t);filmHarbor?.update(active.kind,t);filmCrew?.update(active.kind,t);
  if(filmShark){filmShark.root.visible=t>=35;filmShark.root.position.set(0,-5+Math.min(1,Math.max(0,(t-35)/12))*6,-55+Math.min(1,Math.max(0,(t-35)/20))*11);filmShark.update(t);}
  filmUI.style.background="rgba(0,0,0,"+p.black+")";
  if(active.kind==="outro"&&t>=56)filmUI.textContent="DON'T SINK! II — TO BE CONTINUED...";
