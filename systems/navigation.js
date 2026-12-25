@@ -1,13 +1,13 @@
 export function nearHelm(px,pz){return Math.hypot(px,pz+3.1)<1.5||(Math.abs(px)<1.15&&pz<-4.05&&pz>-5.05)}
 export function radioNear(px,pz){return Math.hypot(px+.8,pz+3.1)<1.2||(Math.abs(px+.8)<.65&&pz<-4.05&&pz>-4.85)}
-export function steerState(dir,{heading,throttle,rudderFault,flood=0,storm=0}){
- if(dir===0)throttle=(throttle+1)%3;else if(!rudderFault)heading=(heading+dir*15*(1-.55*Math.max(0,Math.min(1,flood/100)))*(1-.25*Math.max(0,Math.min(1,storm)))+360)%360;
+export function steerState(dir,{heading,throttle,rudderFault,flood=0,storm=0,gearbox=false}){
+ if(dir===0)throttle=gearbox?(throttle===3?-1:throttle+1):(throttle+1)%3;else if(!rudderFault)heading=(heading+dir*15*(1-.55*Math.max(0,Math.min(1,flood/100)))*(1-.25*Math.max(0,Math.min(1,storm)))+360)%360;
  return {heading,throttle};
 }
 export const KNOT_TO_MS=1852/3600;
-export function propulsionKnots({throttle,engine,fuel,flood=0,storm=0}){
+export function propulsionKnots({throttle,engine,fuel,flood=0,storm=0,gearbox=false}){
  const power=Math.max(0,Math.min(1,engine/100));
- return fuel>0?Math.max(0,Math.min(2,throttle))*7*power*(1-.45*Math.max(0,Math.min(1,flood/100)))*(1-.2*Math.max(0,Math.min(1,storm))):0;
+ return fuel>0?(gearbox?gearboxTarget(throttle):Math.max(0,Math.min(2,throttle))*7)*power*(1-.45*Math.max(0,Math.min(1,flood/100)))*(1-.2*Math.max(0,Math.min(1,storm))):0;
 }
 export function tickNavigation({rescueProgress,distance,dt,throttle,engine,fuel,flood=0,storm=0}){
  const travel=dt*propulsionKnots({throttle,engine,fuel,flood,storm})*KNOT_TO_MS;
