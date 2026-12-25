@@ -13,3 +13,5 @@ export function tickElectrical(state){
  return {battery,power};
 }
 export function applyElectricalAction(label,{power,battery,generator}){if(label==="POISTKA"){if(battery>=5)power=true;}else if(label==="GENERÁTOR")generator=true;else if(label==="BATÉRIA")battery=Math.min(100,battery+35);return {power,battery,generator};}
+
+export function circuitState({power,battery,compartments}){const main=power&&battery>0;return {pump:main&&compartments.midship<85,lighting:main&&compartments.bow<80,radio:battery>=5&&compartments.bow<90,emergency:battery>0&&!main};}
