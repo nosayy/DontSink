@@ -54,7 +54,7 @@ import {createCompartments,compartmentAt,totalFlood,addCompartmentWater,reconcil
 import {tickEngine,tickFuel,applyEngineAction,engineOutput} from "../systems/engine.js?v=thermal82";
 import {tickElectrical,applyElectricalAction,electricalTelemetry,circuitState} from "../systems/electrical.js?v=electrical80";
 import {sinkingPose} from "../ship/sinking.js?v=bow75";
-import {updateBuoyancy} from "../ship/buoyancy.js?v=stability83";
+import {updateBuoyancy} from "../ship/buoyancy.js?v=stability84";
 import {waveHeight as oceanWaveHeight,updateOceanSurface} from "../world/waves.js?v=hotfix69";
 import {smooth,weatherAt,nightAt} from "../world/weather.js?v=weather74b";
 import {updateAudio,sound,toggleMute,thunder,hullCreak} from "../audio/audio-engine.js?v=bow75";
