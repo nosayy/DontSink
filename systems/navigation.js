@@ -13,3 +13,7 @@ export function tickNavigation({sos,heading,rescueProgress,distance,dt,throttle,
 export function advancePosition(east,north,heading,travel){const angle=heading*Math.PI/180;return {east:east+Math.sin(angle)*travel,north:north+Math.cos(angle)*travel};}
 export function bearingTo(east,north,targetEast,targetNorth){const dx=targetEast-east,dz=targetNorth-north;return {bearing:(Math.atan2(dx,dz)*180/Math.PI+360)%360,range:Math.hypot(dx,dz)};}
 export function compassPoint(heading){return ["S","SV","V","JV","J","JZ","Z","SZ"][Math.round(((heading%360+360)%360)/45)%8];}
+
+export const voyageWaypoints=Object.freeze([{name:"BÓJA A",east:30,north:30,radius:8},{name:"BÓJA B",east:60,north:60,radius:8},{name:"ZÁCHRANNÁ ZÓNA",east:85,north:85,radius:12}].map(Object.freeze));
+export function waypointAt(index){return voyageWaypoints[Math.max(0,Math.min(voyageWaypoints.length-1,Math.floor(index)||0))];}
+export function advanceWaypoint(index,east,north){const target=waypointAt(index);return Math.hypot(target.east-east,target.north-north)<=target.radius?Math.min(voyageWaypoints.length,index+1):index;}
