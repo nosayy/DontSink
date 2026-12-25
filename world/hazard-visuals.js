@@ -3,9 +3,9 @@ export function createHazardVisuals(scene){
  const group=new T.Group();scene.add(group);
  const rock=new T.DodecahedronGeometry(1,0),box=new T.BoxGeometry(1,1,1);
  const mats={reef:new T.MeshStandardMaterial({color:0x62685f,roughness:1}),shoal:new T.MeshStandardMaterial({color:0x9b9473,roughness:1}),container:new T.MeshStandardMaterial({color:0x9d5035,roughness:.8}),wreckage:new T.MeshStandardMaterial({color:0x69513a,roughness:1})};
- const meshes=new Map();const ringGeo=new T.RingGeometry(.88,1,24);const ringMat=new T.MeshBasicMaterial({color:0xd9e9df,transparent:true,opacity:.38,side:T.DoubleSide,depthWrite:false});
- return {update(items,east,north,elapsed,active,visibility=150){
- group.visible=active;if(!active)return;
+ const buoys=new Map();const buoyBody=new T.CylinderGeometry(.35,.65,1.3,12),buoyLamp=new T.SphereGeometry(.19,8,6),buoyMat=new T.MeshStandardMaterial({color:0xe6a43b,roughness:.7}),lampMat=new T.MeshBasicMaterial({color:0xffe6a0});const meshes=new Map();const ringGeo=new T.RingGeometry(.88,1,24);const ringMat=new T.MeshBasicMaterial({color:0xd9e9df,transparent:true,opacity:.38,side:T.DoubleSide,depthWrite:false});
+ return {update(items,east,north,elapsed,active,visibility=150,route=[],waypoint=0){
+ group.visible=active;if(!active)return;for(let i=0;i<route.length;i++){const point=route[i];let buoy=buoys.get(i);if(!buoy){buoy=new T.Group();const body=new T.Mesh(buoyBody,buoyMat),lamp=new T.Mesh(buoyLamp,lampMat);lamp.position.y=.9;buoy.add(body,lamp);group.add(buoy);buoys.set(i,buoy);}const dx=point.east-east,dz=north-point.north;buoy.visible=i>=waypoint&&Math.hypot(dx,dz)<Math.max(20,Math.min(150,visibility));if(buoy.visible){buoy.position.set(dx,-.15+Math.sin(elapsed*1.6+i)*.15,dz);buoy.rotation.z=Math.sin(elapsed+i)*.09;buoy.children[1].visible=(elapsed+i*.3)%2<.65;}}for(const [i,buoy] of buoys)if(i>=route.length)buoy.visible=false;
  const ids=new Set(items.map(h=>h.id));
  for(const [id,m] of meshes)if(!ids.has(id)){group.remove(m);meshes.delete(id);}
  for(const h of items){
