@@ -1,7 +1,15 @@
-export function tickElectrical({battery,dt,generator,engine,fuel,pumpOn,power}){
- battery=Math.max(0,Math.min(100,battery+dt*(generator&&engine>25&&fuel>0?.35:-(pumpOn&&power?.20:.055))));
+export function electricalTelemetry({battery,generator,engine,fuel,pumpOn,power,throttle=0,fire=false}){
+ const online=generator&&engine>25&&fuel>0;
+ const generation=online?.48*Math.min(1,engine/100)*(.65+.35*Math.min(1,Math.max(0,throttle))):0;
+ const demand=power?.075+(pumpOn?.22:0)+(fire?.08:0):.015;
+ const voltage=power?Math.max(0,22+6*Math.min(1,battery/100)):0;
+ return {online,generation,demand,voltage,net:generation-demand};
+}
+export function tickElectrical(state){
+ const {dt}=state;let {battery,power}=state;
+ const {net}=electricalTelemetry(state);
+ battery=Math.max(0,Math.min(100,battery+Math.max(0,Math.min(.1,dt))*net));
  if(battery<=0)power=false;
  return {battery,power};
 }
-
-export function applyElectricalAction(label,{power,battery,generator}){if(label==="POISTKA"){power=true;battery=Math.max(15,battery)}else if(label==="GENERÁTOR")generator=true;else if(label==="BATÉRIA")battery=Math.min(100,battery+35);return {power,battery,generator};}
+export function applyElectricalAction(label,{power,battery,generator}){if(label==="POISTKA"){if(battery>=5)power=true;}else if(label==="GENERÁTOR")generator=true;else if(label==="BATÉRIA")battery=Math.min(100,battery+35);return {power,battery,generator};}
