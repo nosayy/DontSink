@@ -27,7 +27,7 @@ export function createCinematicCrew(T,count=1){
  crate.position.y=.98-.72*unloading;
  const gait=walking||departing>0&&departing<1?Math.sin((t-start)*8)*.45:0;
  legs[0].rotation.x=gait;legs[1].rotation.x=-gait;
- arms[0].rotation.x=crate.visible?-1.15+.8*unloading:-gait;arms[1].rotation.x=crate.visible?-1.15+.8*unloading:gait;
+ arms[0].rotation.x=crate.visible?1.15-.8*unloading:-gait;arms[1].rotation.x=crate.visible?1.15-.8*unloading:gait;
  actor.position.y+=Math.abs(gait)*.06;
  actor.rotation.z=crate.visible?-.07*Math.sin(unloading*Math.PI):0;
  }},dispose(){root.traverse(o=>o.geometry?.dispose());mats.forEach(m=>m.dispose());root.removeFromParent();}};
