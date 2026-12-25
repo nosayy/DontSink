@@ -1,7 +1,11 @@
-export function tickEngine({fuel,throttle,engine,cooling,fire,engineTemp,dt}) {
- const targetTemp=35+(fuel>0?throttle*23:0)+(100-engine)*.12+(cooling?0:38)+(fire?30:0);
+export function tickEngine({fuel,throttle,engine,cooling,fire,engineTemp,dt,engineRoomFlood=0}) {
+ const water=Math.max(0,Math.min(1,engineRoomFlood/100));
+ const load=fuel>0?Math.max(0,Math.min(1,throttle)):0;
+ const targetTemp=35+load*23+load*load*14+(100-engine)*.12+(cooling?0:38)+(fire?30:0)+water*18;
  engineTemp=Math.max(25,Math.min(140,engineTemp+(targetTemp-engineTemp)*(1-Math.exp(-dt*.045))));
- if(engineTemp>105)engine=Math.max(0,engine-dt*.12);
+ const heatDamage=Math.max(0,engineTemp-105)*.012;
+ const waterDamage=Math.max(0,water-.45)*.55;
+ engine=Math.max(0,engine-dt*(heatDamage+waterDamage));
  return {engine,engineTemp};
 }
 export function tickFuel({fuel,dt,throttle,fuelMultiplier,engineTemp,fuelLeak}){
