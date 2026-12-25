@@ -1,4 +1,4 @@
-export function engineLoad(throttle){return Math.max(0,Math.min(1,Math.abs(Number(throttle)||0)/2));}
+export function engineLoad(throttle){return ({'-1':.35,0:0,1:.35,2:.7,3:1})[throttle]??0;}
 export function tickEngine({fuel,throttle,engine,cooling,fire,engineTemp,dt,engineRoomFlood=0,fuelLeak=false}) {
  const water=Math.max(0,Math.min(1,engineRoomFlood/100));
  const load=fuel>0?engineLoad(throttle):0;
