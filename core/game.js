@@ -1,5 +1,5 @@
 import {createCinematicSplash} from "../ship/cinematic-splash.js?v=film1";
-import {createCinematicAudio} from "../audio/cinematic-audio.js?v=film1";
+import {createCinematicAudio} from "../audio/cinematic-audio.js?v=film2";
 import {createFilmLighting} from "../gameplay/cinematic-lighting.js?v=film2";
 import {createCinematicCrew} from "../ship/cinematic-crew.js?v=film3";
 import {createCinematicHarbor} from "../ship/cinematic-harbor.js?v=film2";
