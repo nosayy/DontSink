@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import {generateVoyage,advanceWaypoint,advancePosition,bearingTo} from "../systems/navigation.js";
+import {generateReefs,generateDebris,updateDebris,nearestHazard,generateWeatherZones,localWeather} from "../world/navigation-hazards.js";
+import {isRescued} from "../gameplay/rules.js";
+for(let i=0;i<100;i++){
+ const seed=i/100,route=generateVoyage(seed);
+ assert.deepEqual(route,generateVoyage(seed));assert.equal(route.length,4);
+ let n=0;for(const p of route){n=advanceWaypoint(n,p.east,p.north,route);}assert.equal(n,4);
+ const a=generateDebris(route,seed),b=generateDebris(route,seed);updateDebris(a,42);updateDebris(b,42);assert.deepEqual(a,b);updateDebris(a,42);assert.deepEqual(a,b);
+ const reefs=generateReefs(route,seed);assert.ok(nearestHazard(reefs,reefs[0].east,reefs[0].north).range<0);
+ const zones=generateWeatherZones(route,seed);assert.equal(localWeather(zones,zones[0].east,zones[0].north).storm,1);
+}
+assert.ok(Math.abs(advancePosition(0,0,90,10).east-10)<1e-8);
+assert.equal(bearingTo(0,0,10,0).bearing,90);
+assert.equal(isRescued("classic",true,120,600),true);
+assert.equal(isRescued("classic",false,120,600),false);
+assert.equal(isRescued("classic",true,90,600),false);
+console.log("Navigation regression checks passed");
