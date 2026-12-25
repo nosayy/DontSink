@@ -30,3 +30,9 @@ assert.equal(tickPump({...pump,power:false}).flood,30);
 assert.equal(tickPump({...pump,pumpHealth:.01}).pumpOn,false);
 assert.ok(Math.abs(tickPump({...pump,localFlood:.3}).flood-29.9)<1e-8);
 console.log("Pump intake and wear checks passed");
+
+const fireState={fuel:100,throttle:0,engine:100,cooling:true,fire:true,engineTemp:35,dt:1};
+assert.ok(tickEngine(fireState).engine<100);
+assert.ok(tickEngine({...fireState,fuelLeak:true}).engine<tickEngine(fireState).engine);
+assert.equal(tickEngine({...fireState,fire:false,fuelLeak:true}).engine,100);
+console.log("Fire and fuel leak cascade checks passed");
