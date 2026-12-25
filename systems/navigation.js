@@ -15,7 +15,9 @@ export function bearingTo(east,north,targetEast,targetNorth){const dx=targetEast
 export function compassPoint(heading){return ["S","SV","V","JV","J","JZ","Z","SZ"][Math.round(((heading%360+360)%360)/45)%8];}
 
 export const voyageWaypoints=Object.freeze([{name:"BÓJA A",east:30,north:30,radius:8},{name:"BÓJA B",east:60,north:60,radius:8},{name:"ZÁCHRANNÁ ZÓNA",east:85,north:85,radius:12}].map(Object.freeze));
-export function waypointAt(index){return voyageWaypoints[Math.max(0,Math.min(voyageWaypoints.length-1,Math.floor(index)||0))];}
-export function advanceWaypoint(index,east,north){const target=waypointAt(index);return Math.hypot(target.east-east,target.north-north)<=target.radius?Math.min(voyageWaypoints.length,index+1):index;}
+export function waypointAt(index,route=voyageWaypoints){return route[Math.max(0,Math.min(route.length-1,Math.floor(index)||0))];}
+export function advanceWaypoint(index,east,north,route=voyageWaypoints){const target=waypointAt(index,route);return Math.hypot(target.east-east,target.north-north)<=target.radius?Math.min(route.length,index+1):index;}
 
 export function seaCurrent(east,north,elapsed,seed=0,storm=0){const angle=seed*Math.PI*2+Math.sin(north*.008+elapsed*.002)*.65+Math.cos(east*.006)*.4;const speed=.045+.045*Math.max(0,Math.min(1,storm));return {east:Math.sin(angle)*speed,north:Math.cos(angle)*speed,speed,bearing:(angle*180/Math.PI%360+360)%360};}
+
+export function generateVoyage(seed=0){let state=(Math.floor(seed*4294967295)>>>0)||123456789;const random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};const rotation=random()*Math.PI*2;const points=[];let east=0,north=0;for(let i=0;i<4;i++){const angle=rotation+(random()-.5)*1.8;const length=45+random()*30;east+=Math.sin(angle)*length;north+=Math.cos(angle)*length;points.push({name:i===3?"ZÁCHRANNÁ ZÓNA":"BÓJA "+String.fromCharCode(65+i),east,north,radius:i===3?12:8});}return points;}
