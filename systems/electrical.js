@@ -1,8 +1,8 @@
 import {engineLoad} from "./engine.js?v=load102";
-export function electricalTelemetry({battery,generator,engine,fuel,pumpOn,power,throttle=0,fire=false,breakers={},searchlight=false}){
+export function electricalTelemetry({battery,generator,engine,fuel,pumpOn,power,throttle=0,fire=false,breakers={},searchlight=false,compartments={}}){
  const online=generator&&engine>25&&fuel>0;
  const generation=online?.48*Math.min(1,engine/100)*(.65+.35*engineLoad(throttle)):0;
- const demand=(power?.035:.015)+(power&&breakers.lighting!==false?.04:0)+(power&&breakers.lighting!==false&&searchlight?.065:0)+(power&&pumpOn&&breakers.pump!==false?.22:0)+(fire&&power?.08:0)+(breakers.radio!==false&&battery>=5?.012:0);
+ const demand=leakageDemand({power,compartments})+(power?.035:.015)+(power&&breakers.lighting!==false?.04:0)+(power&&breakers.lighting!==false&&searchlight?.065:0)+(power&&pumpOn&&breakers.pump!==false?.22:0)+(fire&&power?.08:0)+(breakers.radio!==false&&battery>=5?.012:0);
  const emergency=!power&&battery>0;const voltage=power?Math.max(0,22+6*Math.min(1,battery/100)):0;
  return {online,generation,demand,voltage,emergency,net:generation-demand};
 }
@@ -16,3 +16,6 @@ export function tickElectrical(state){
 export function applyElectricalAction(label,{power,battery,generator}){if(label==="POISTKA"){if(battery>=5)power=true;}else if(label==="GENERÁTOR")generator=true;else if(label==="BATÉRIA")battery=Math.min(100,battery+35);return {power,battery,generator};}
 
 export function circuitState({power,battery,compartments}){const main=power&&battery>0;return {pump:main&&compartments.midship<85,lighting:main&&compartments.stern<80,radio:battery>=5&&compartments.bow<90,emergency:battery>0&&!main};}
+// Flooded energized circuits draw additional current before protective shutdown.
+export function leakageDemand({power,compartments={}}){if(!power)return 0;return ['bow','midship','stern'].reduce((sum,key)=>sum+Math.max(0,Math.min(1,((compartments[key]??0)-35)/40))*.06,0);}
+
