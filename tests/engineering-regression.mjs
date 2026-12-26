@@ -144,3 +144,8 @@ assert.ok(writeSoloSave(legacy,storage));assert.ok(writeCoopWorld("ABC234",legac
 assert.equal(tickDirector(250,0,0,()=>0,()=>5,"classic","easy").directorPhase,"ZÁCHRANA");
 assert.notEqual(tickDirector(250,0,0,()=>0,()=>5,"classic","hard").directorPhase,"ZÁCHRANA");
 console.log("Progressive hull damage, bulkheads, lateral stability, repair, CO-OP and save regressions passed");
+
+import {leakageDemand} from "../systems/electrical.js";
+assert.equal(leakageDemand({power:false,compartments:{bow:100}}),0);
+assert.equal(leakageDemand({power:true,compartments:{bow:35}}),0);
+assert.ok(leakageDemand({power:true,compartments:{bow:75,stern:75}})>leakageDemand({power:true,compartments:{bow:55}}));
