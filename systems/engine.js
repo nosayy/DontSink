@@ -23,3 +23,6 @@ export function refuelFromReserve(fuel,reserve){const amount=Math.max(0,Math.min
 export function voyageSupplies(difficulty){return difficulty==="easy"?{fuelReserve:105,boardReserve:24}:difficulty==="hard"?{fuelReserve:35,boardReserve:9}:{fuelReserve:70,boardReserve:15};}
 
 export function takeRepairBoards(held,reserve){const amount=Math.max(0,Math.min(3-held,reserve));return {held:held+amount,reserve:reserve-amount};}
+
+// Secondary failures follow physical conditions rather than random incident rolls.
+export function cascadeEngineFaults({engine,engineTemp,engineRoomFlood,generator,cooling,fuelLeak}){return {generator:generator&&engine>15&&engineRoomFlood<88,cooling:cooling&&engineRoomFlood<78,fuelLeak:fuelLeak||(engineTemp>=125&&engine<45)};}
