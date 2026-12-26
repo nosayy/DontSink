@@ -149,3 +149,6 @@ import {leakageDemand} from "../systems/electrical.js";
 assert.equal(leakageDemand({power:false,compartments:{bow:100}}),0);
 assert.equal(leakageDemand({power:true,compartments:{bow:35}}),0);
 assert.ok(leakageDemand({power:true,compartments:{bow:75,stern:75}})>leakageDemand({power:true,compartments:{bow:55}}));
+
+import {tripFloodedBreakers,canResetBreaker} from "../systems/electrical.js";
+{const b={pump:true,lighting:true,radio:true};assert.equal(tripFloodedBreakers(b,{midship:72,stern:0,bow:0}),1);assert.equal(b.pump,false);assert.equal(b.radio,true);assert.equal(tripFloodedBreakers(b,{midship:90}),0);assert.equal(canResetBreaker("pump",{midship:57}),false);assert.equal(canResetBreaker("pump",{midship:56}),true);assert.equal(leakageDemand({power:true,compartments:{midship:75},breakers:b}),0);}
