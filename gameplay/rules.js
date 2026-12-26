@@ -11,4 +11,5 @@ export function isRescued(scenario,sos,rescueProgress,elapsed,difficulty){
 }
 
 export function allowsEvent(elapsed,reliefUntil,flood,pressure,budget,cost=1){return elapsed>=45&&elapsed>=reliefUntil&&flood<70&&pressure()+cost<=budget();}
-export function tickDirector(elapsed,reliefUntil,flood,pressure,budget,scenario,difficulty){if(flood>=65||pressure()>=budget())reliefUntil=Math.max(reliefUntil,elapsed+18);return {reliefUntil,directorPhase:phaseAt(elapsed,reliefUntil,scenario)};}
+export function tickDirector(elapsed,reliefUntil,flood,pressure,budget,scenario,difficulty){if(flood>=65||pressure()>=budget())reliefUntil=Math.max(reliefUntil,elapsed+18);return {reliefUntil,directorPhase:phaseAt(elapsed,reliefUntil,scenario,difficulty)};}
+
