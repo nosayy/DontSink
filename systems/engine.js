@@ -21,3 +21,5 @@ export function engineOutput({engine,engineTemp,cooling,fuel}){if(fuel<=0||engin
 // Reserve fuel is measured in tank percentage points.
 export function refuelFromReserve(fuel,reserve){const amount=Math.max(0,Math.min(35,100-fuel,reserve));return {fuel:fuel+amount,reserve:reserve-amount};}
 export function voyageSupplies(difficulty){return difficulty==="easy"?{fuelReserve:105,boardReserve:24}:difficulty==="hard"?{fuelReserve:35,boardReserve:9}:{fuelReserve:70,boardReserve:15};}
+
+export function takeRepairBoards(held,reserve){const amount=Math.max(0,Math.min(3-held,reserve));return {held:held+amount,reserve:reserve-amount};}
