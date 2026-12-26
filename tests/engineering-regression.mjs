@@ -152,3 +152,6 @@ assert.ok(leakageDemand({power:true,compartments:{bow:75,stern:75}})>leakageDema
 
 import {tripFloodedBreakers,canResetBreaker} from "../systems/electrical.js";
 {const b={pump:true,lighting:true,radio:true};assert.equal(tripFloodedBreakers(b,{midship:72,stern:0,bow:0}),1);assert.equal(b.pump,false);assert.equal(b.radio,true);assert.equal(tripFloodedBreakers(b,{midship:90}),0);assert.equal(canResetBreaker("pump",{midship:57}),false);assert.equal(canResetBreaker("pump",{midship:56}),true);assert.equal(leakageDemand({power:true,compartments:{midship:75},breakers:b}),0);}
+
+import {cascadeEngineFaults} from "../systems/engine.js";
+{const healthy={engine:100,engineTemp:40,engineRoomFlood:0,generator:true,cooling:true,fuelLeak:false};assert.deepEqual(cascadeEngineFaults(healthy),{generator:true,cooling:true,fuelLeak:false});assert.equal(cascadeEngineFaults({...healthy,engineRoomFlood:78}).cooling,false);assert.equal(cascadeEngineFaults({...healthy,engineRoomFlood:88}).generator,false);assert.equal(cascadeEngineFaults({...healthy,engine:15}).generator,false);assert.equal(cascadeEngineFaults({...healthy,engine:40,engineTemp:125}).fuelLeak,true);assert.equal(cascadeEngineFaults({...healthy,generator:false}).generator,false);}
