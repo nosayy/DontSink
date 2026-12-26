@@ -74,3 +74,73 @@ assert.deepEqual(refuelFromReserve(90,35),{fuel:100,reserve:25});assert.deepEqua
 
 import {takeRepairBoards} from "../systems/engine.js";
 let reserve=4,host=0,guest=0;for(let i=0;i<20;i++){({held:host,reserve}=takeRepairBoards(host,reserve));({held:guest,reserve}=takeRepairBoards(guest,reserve));assert.equal(host+guest+reserve,4);assert.ok(reserve>=0);}assert.equal(host,3);assert.equal(guest,1);assert.equal(reserve,0);
+
+
+import {createCompartments,createFloodBias,validFloodBias,totalFlood,adjustWater,transferWater,reconcileWater} from "../systems/compartments.js";
+import {tickCompartmentFlood,dynamicLeakFlow} from "../systems/flooding.js";
+import {repairDamage,impactDamage,tickHullDamage,leakRecord,restoreLeakDamage,validLeak} from "../systems/hull-damage.js";
+import {validState,makeSnapshot} from "../multiplayer/protocol.js";
+import {createStateDelta} from "../multiplayer/state-delta.js";
+import {writeSoloSave,readSoloSave} from "../storage/solo-save.js";
+import {writeCoopWorld,readCoopWorld} from "../storage/coop-save.js";
+import {tickDirector} from "../gameplay/rules.js";
+const breach=(hp=1,x=3.75,z=-3)=>({position:{x,z},userData:{id:1,hp,stress:0}});
+const runFlood=(doors,seconds=60,leaks=[breach(3)],start=createCompartments())=>{
+ const levels={...start},bias=createFloodBias();
+ for(let i=0;i<seconds*10;i++){const previous=totalFlood(levels);const result=tickCompartmentFlood(levels,{flood:previous,leaks,dt:.1,elapsed:100+i*.1,leakMultiplier:1,doors,bias});assert.ok(result>=previous-1e-8);assert.ok(validFloodBias(bias,levels));}
+ return {levels,bias};
+};
+const closed=runFlood([false,false]),open=runFlood([true,true]);
+assert.ok(closed.levels.bow>closed.levels.midship&&closed.levels.midship>closed.levels.stern);
+assert.ok(open.levels.stern>closed.levels.stern);
+assert.ok(closed.bias.bow>0);
+const nearlyFull=runFlood([false,false],.1,[breach(3)],{bow:99.99,midship:0,stern:0});
+assert.ok(nearlyFull.levels.midship<1&&nearlyFull.levels.stern<.01);
+const water={bow:80,midship:20,stern:0},bias={bow:40,midship:-10,stern:0};
+const total=totalFlood(water),moment=bias.bow+bias.midship+bias.stern;
+assert.equal(transferWater(water,bias,"bow","midship",50),50);
+assert.equal(totalFlood(water),total);
+assert.ok(Math.abs(bias.bow+bias.midship+bias.stern-moment)<1e-8);
+adjustWater(water,bias,"midship",-35);
+assert.ok(validFloodBias(bias,water));
+assert.equal(water.midship,35);
+reconcileWater(water,bias,0);assert.deepEqual(water,createCompartments());assert.deepEqual(bias,createFloodBias());
+assert.ok(dynamicLeakFlow(breach(3))>dynamicLeakFlow(breach(1)));
+assert.ok(dynamicLeakFlow(breach(2),{flood:90})<dynamicLeakFlow(breach(2),{flood:0}));
+const sideState={...calm,compartments:{bow:30,midship:30,stern:30}};
+assert.ok(stabilityTargets({...sideState,floodBias:{bow:30,midship:20,stern:0}}).roll<0);
+assert.ok(stabilityTargets({...sideState,floodBias:{bow:-30,midship:-20,stern:0}}).roll>0);
+const broken=breach(3);assert.equal(repairDamage(broken.userData,10),2);
+assert.equal(broken.userData.temporaryRepairAt,10);
+assert.ok(!tickHullDamage(broken,{dt:.1,elapsed:20,storm:0}));
+assert.ok(tickHullDamage(broken,{dt:.1,elapsed:70,storm:1}));
+assert.equal(broken.userData.hp,3);
+repairDamage(broken.userData,71);impactDamage(broken.userData,2);assert.equal(broken.userData.hp,3);assert.equal(broken.userData.temporaryRepairAt,undefined);
+const calmLeak=breach(),roughLeak=breach();for(let i=0;i<3000;i++){tickHullDamage(calmLeak,{dt:.1,elapsed:i*.1});tickHullDamage(roughLeak,{dt:.1,elapsed:i*.1,storm:1,speed:10,roll:-.2,flood:60});}
+assert.equal(calmLeak.userData.hp,1);assert.equal(roughLeak.userData.hp,3);
+for(let i=0;i<3;i++)repairDamage(roughLeak.userData,400+i);assert.equal(roughLeak.userData.hp,0);
+const hostLeak=breach(3);repairDamage(hostLeak.userData,42);hostLeak.userData.stress=.54321;
+const record=leakRecord(hostLeak);assert.ok(validLeak(record,50));const guestLeak=breach();restoreLeakDamage(guestLeak,record);assert.deepEqual(leakRecord(guestLeak),record);
+const cargoItems=Array.from({length:4},(_,id)=>({id,x:0,z:0,owner:"",used:false}));
+const snapshot={...makeSnapshot({elapsed:50,flood:30,cargoItems,leaks:[hostLeak]}),compartments:sideState.compartments,floodBias:{bow:30,midship:0,stern:-15},netSeq:1};
+assert.ok(validState(snapshot));assert.ok(!validState({...snapshot,floodBias:{bow:31,midship:0,stern:0}}));
+assert.ok(!validState({...snapshot,leaks:[{...record,stress:1}]}));
+assert.ok(!validState({...snapshot,leaks:[{...record,temporaryRepairAt:51}]}));
+assert.ok(!validState({...snapshot,leaks:[record,record]}));
+const sender=createStateDelta(),receiver=createStateDelta();
+assert.deepEqual(receiver.decode(sender.encode(snapshot,0),validState),snapshot);
+const nextState={...snapshot,netSeq:2,leaks:[{...record,hp:1,stress:0,temporaryRepairAt:50}],floodBias:{bow:20,midship:0,stern:-15}};
+assert.deepEqual(receiver.decode(sender.encode(nextState,100),validState),nextState);
+function memoryStorage(){const map=new Map();return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};}
+const storage=memoryStorage(),save={...snapshot,x:0,z:0,scenario:"classic",difficulty:"normal"};
+assert.ok(writeSoloSave(save,storage));assert.deepEqual(readSoloSave(storage).state,JSON.parse(JSON.stringify(save)));
+assert.ok(writeSoloSave({...save,elapsed:51},storage));
+storage.setItem("ds.soloSave",JSON.stringify({version:1,savedAt:1,state:{...save,floodBias:{bow:999,midship:0,stern:0}}}));assert.equal(readSoloSave(storage).state.elapsed,50);
+assert.ok(writeCoopWorld("ABC234",save,storage));assert.deepEqual(readCoopWorld("ABC234",storage).state,JSON.parse(JSON.stringify(save)));
+assert.ok(writeCoopWorld("ABC234",{...save,elapsed:51},storage));
+storage.setItem("ds.coop.world.ABC234","broken");assert.equal(readCoopWorld("ABC234",storage).state.elapsed,50);
+const legacy={...save};delete legacy.floodBias;delete legacy.compartments;legacy.leaks=[{id:1,x:3.75,z:0,hp:1}];
+assert.ok(writeSoloSave(legacy,storage));assert.ok(writeCoopWorld("ABC234",legacy,storage));
+assert.equal(tickDirector(250,0,0,()=>0,()=>5,"classic","easy").directorPhase,"ZÁCHRANA");
+assert.notEqual(tickDirector(250,0,0,()=>0,()=>5,"classic","hard").directorPhase,"ZÁCHRANA");
+console.log("Progressive hull damage, bulkheads, lateral stability, repair, CO-OP and save regressions passed");
