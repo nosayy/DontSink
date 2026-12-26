@@ -71,3 +71,6 @@ assert.ok(electricalTelemetry({...base,throttle:3}).generation>electricalTelemet
 
 import {refuelFromReserve,voyageSupplies} from "../systems/engine.js";
 assert.deepEqual(refuelFromReserve(90,35),{fuel:100,reserve:25});assert.deepEqual(refuelFromReserve(10,5),{fuel:15,reserve:0});assert.deepEqual(refuelFromReserve(10,0),{fuel:10,reserve:0});for(const difficulty of ["easy","normal","hard"]){let fuel=0,reserve=voyageSupplies(difficulty).fuelReserve;const total=reserve;for(let i=0;i<10;i++){const next=refuelFromReserve(fuel,reserve);fuel=next.fuel;reserve=next.reserve;assert.equal(fuel+reserve,total);assert.ok(fuel<=100&&reserve>=0);}}
+
+import {takeRepairBoards} from "../systems/engine.js";
+let reserve=4,host=0,guest=0;for(let i=0;i<20;i++){({held:host,reserve}=takeRepairBoards(host,reserve));({held:guest,reserve}=takeRepairBoards(guest,reserve));assert.equal(host+guest+reserve,4);assert.ok(reserve>=0);}assert.equal(host,3);assert.equal(guest,1);assert.equal(reserve,0);
